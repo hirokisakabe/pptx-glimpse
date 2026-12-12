@@ -35,18 +35,20 @@ jobs:
       - name: Upgrade npm for Trusted Publishing
         run: npx -y npm@11 install -g npm@11
 
+      # changesets/action v2 は CLI v3 が CHANGESETS_OUTPUT に書く NDJSON から publish 結果を読む。
+      # v1 は CLI v3 が出さない stdout の "New tag:" 行に依存し、タグと GitHub Release が作られないため、
+      # CLI v3 と組み合わせて v2 を使う。トークンは github-token 入力（デフォルト github.token）で渡る。
       - name: Create Release PR or Publish
         id: changesets
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
-          publish: pnpm exec changeset publish
-          version: pnpm run version-packages
+          publish-script: pnpm exec changeset publish
+          version-script: pnpm run version-packages
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
 
       - name: Sync pnpm-lock.yaml on Release PR branch
-        if: steps.changesets.outputs.pullRequestNumber
+        if: steps.changesets.outputs.pr-number
         run: |
           git fetch origin changeset-release/main
           git checkout changeset-release/main
