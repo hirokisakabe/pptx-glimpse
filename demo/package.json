@@ -21,7 +21,7 @@
     "pptx-glimpse": "file:../packages/core",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.6",
     "shiki": "^4.4.1"
   },
   "devDependencies": {
